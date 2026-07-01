@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fun Day — английский A1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#2b2540; --line:#d9d3ea; --card:#ffffff;
+    --blue:#4d7cff; --blue-d:#3560e6; --blue-soft:#eaf1ff;
+    --green:#2fb673; --green-soft:#e4f7ee;
+    --red:#e8476b; --red-soft:#fdeaef;
+    --gold:#ffb31f; --purple:#7b5cff;
+    --bg-a:#eef3ff; --bg-b:#fff2cc;
+    --mix:0;
+  }
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+    background:#eef3ff; display:flex; align-items:flex-start; justify-content:center;
+    padding:6px;
+  }
+  #app{
+    width:100%; max-width:560px; min-height:626px; height:626px;
+    background:linear-gradient(180deg,#ffffff 0%, #fbfcff 100%);
+    border-radius:22px; border:2px solid var(--line);
+    box-shadow:0 10px 30px rgba(60,50,110,.14);
+    display:flex; flex-direction:column; overflow:hidden; position:relative;
+    transition:background .8s ease;
+  }
+  h1,h2,h3,.dsp{font-family:'Baloo 2',cursive}
+  /* ===== HEADER ===== */
+  header{
+    padding:10px 14px 8px; border-bottom:2px solid var(--line);
+    background:rgba(255,255,255,.7); backdrop-filter:blur(4px);
+    display:flex; flex-direction:column; gap:7px; flex:0 0 auto;
+  }
+  .h-top{display:flex; align-items:center; gap:8px}
+  .stage-name{font-family:'Baloo 2';font-weight:700;font-size:15px;color:var(--purple);flex:1;line-height:1.1}
+  .score-chip{
+    display:flex;align-items:center;gap:5px;background:var(--gold);color:#fff;
+    font-family:'Baloo 2';font-weight:800;font-size:16px;padding:4px 11px;border-radius:999px;
+    box-shadow:0 3px 0 #d99200; position:relative;
+  }
+  .score-chip.pump{animation:pump .4s ease}
+  @keyframes pump{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+  .bars{display:flex;flex-direction:column;gap:5px}
+  .bar-row{display:flex;align-items:center;gap:7px}
+  .bar-ico{font-size:14px;width:18px;text-align:center}
+  .bar-track{flex:1;height:11px;background:#ece7f6;border-radius:999px;overflow:hidden;border:1px solid #ddd6ee}
+  .bar-fill{height:100%;width:0;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .bar-fill.energy{background:linear-gradient(90deg,#ffd23f,#ff7a59)}
+  .bar-fill.prog{background:linear-gradient(90deg,#7b5cff,#4d7cff)}
+  .bar-num{font-family:'Baloo 2';font-weight:700;font-size:11px;color:#8a83a3;min-width:44px;text-align:right}
+  /* ===== MAIN ===== */
+  main{flex:1 1 auto; overflow-y:auto; padding:14px; display:flex; flex-direction:column}
+  main::-webkit-scrollbar{width:6px}
+  main::-webkit-scrollbar-thumb{background:#d7d0ea;border-radius:9px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 4px 0 #ece7f6}
+  .task-q{font-family:'Baloo 2';font-weight:700;font-size:17px;line-height:1.25;margin-bottom:4px}
+  .task-hint{font-size:13px;color:#8a83a3;font-weight:700;margin-bottom:12px}
+  .frame-line{font-family:'Baloo 2';font-weight:700;font-size:20px;text-align:center;margin:6px 0 14px;letter-spacing:.3px}
+  .ru-clue{font-family:'Baloo 2';font-weight:700;font-size:24px;text-align:center;margin:10px 0 16px;color:var(--purple)}
+  .icon-big{font-size:74px;text-align:center;line-height:1;margin:6px 0 14px}
+  .icon-big svg{width:96px;height:96px;display:inline-block}
+  /* options grid */
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .opt{
+    border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 8px;
+    font-family:'Baloo 2';font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;
+    text-align:center;transition:transform .08s,border-color .12s,background .12s; box-shadow:0 3px 0 #ece7f6;
+    min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.1;
+  }
+  .opt:active{transform:translateY(2px);box-shadow:0 1px 0 #ece7f6}
+  .opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+  .opt.ok{border-color:var(--green);background:var(--green-soft);color:#1f8f57;box-shadow:0 3px 0 #c9ecda}
+  .opt.no{border-color:var(--red);background:var(--red-soft);color:#c22e50;box-shadow:0 3px 0 #f6cdd8}
+  .opt.lock{opacity:.55;pointer-events:none}
+  /* input */
+  .in-wrap{display:flex;gap:8px;margin-top:4px}
+  input.txt,textarea.txt{
+    flex:1;font-family:'Nunito';font-weight:700;font-size:17px;color:var(--ink);
+    border:2px solid var(--line);border-radius:13px;padding:12px 13px;background:#fff;outline:none;
+  }
+  input.txt:focus,textarea.txt:focus{border-color:var(--blue)}
+  textarea.txt{min-height:110px;resize:vertical;line-height:1.4}
+  input.txt.ok,textarea.txt.ok{border-color:var(--green);background:var(--green-soft)}
+  input.txt.no,textarea.txt.no{border-color:var(--red);background:var(--red-soft)}
+  /* buttons */
+  .btn{
+    font-family:'Baloo 2';font-weight:800;font-size:16px;border:none;border-radius:13px;padding:12px 16px;
+    cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 4px 0 var(--blue-d);transition:transform .08s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
+  .btn.green{background:var(--green);box-shadow:0 4px 0 #1f8f57}
+  .btn.ghost{background:#fff;color:var(--purple);border:2px solid var(--line);box-shadow:0 3px 0 #ece7f6}
+  .btn.small{font-size:14px;padding:9px 13px}
+  .btn:disabled{opacity:.5;pointer-events:none}
+  .row{display:flex;gap:9px;flex-wrap:wrap}
+  .row.end{justify-content:flex-end}
+  .grow{flex:1}
+  /* chips */
+  .build-area{
+    min-height:56px;border:2px dashed #cfc7e6;border-radius:14px;padding:9px;margin:4px 0 12px;
+    display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:#fbfaff;
+  }
+  .build-area:empty::before{content:'нажимай на слова ниже…';color:#b3aacb;font-weight:700;font-size:13px;font-family:'Nunito'}
+  .chip{
+    font-family:'Baloo 2';font-weight:700;font-size:16px;border:2px solid var(--line);background:#fff;
+    border-radius:11px;padding:8px 12px;cursor:pointer;box-shadow:0 3px 0 #ece7f6;transition:transform .08s;
+  }
+  .chip:active{transform:translateY(2px)}
+  .chip.used{opacity:.28;pointer-events:none}
+  .chip.tile{min-width:40px;text-align:center;text-transform:lowercase}
+  .chip.placed{background:var(--blue-soft);border-color:var(--blue)}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  /* memory */
+  .mem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .mem-card{
+    border:2px solid var(--line);border-radius:13px;min-height:58px;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-family:'Baloo 2';font-weight:700;font-size:14px;padding:6px;cursor:pointer;
+    background:linear-gradient(135deg,#6f8cff,#7b5cff);color:#fff;box-shadow:0 3px 0 #4a5cc0;line-height:1.1;
+  }
+  .mem-card .face{display:none}
+  .mem-card.open{background:#fff;color:var(--ink);box-shadow:0 3px 0 #ece7f6}
+  .mem-card.open .back{display:none}.mem-card.open .face{display:block}
+  .mem-card.done{background:var(--green-soft);color:#1f8f57;border-color:var(--green);box-shadow:0 3px 0 #c9ecda;pointer-events:none}
+  .mem-card.done .back{display:none}.mem-card.done .face{display:block}
+  .round-tag{text-align:center;font-family:'Baloo 2';font-weight:700;color:#8a83a3;font-size:13px;margin-bottom:9px}
+  /* boss */
+  .boss-wrap{text-align:center;margin-bottom:8px}
+  .boss-svg{width:120px;height:120px;margin:2px auto 4px;transition:transform .12s}
+  .boss-svg.hit{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-3deg)}60%{transform:translateX(8px) rotate(3deg)}}
+  .hp-track{height:15px;background:#f0d0d8;border-radius:999px;overflow:hidden;border:2px solid #e6b9c4;max-width:260px;margin:0 auto}
+  .hp-fill{height:100%;background:linear-gradient(90deg,#ff5d7a,#e8476b);transition:width .4s}
+  .hp-num{font-family:'Baloo 2';font-weight:800;color:var(--red);font-size:14px;margin-top:4px}
+  /* feedback */
+  .toast{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(20px);
+    background:var(--green);color:#fff;font-family:'Baloo 2';font-weight:800;font-size:18px;
+    padding:12px 22px;border-radius:15px;box-shadow:0 8px 22px rgba(47,182,115,.45);opacity:0;
+    transition:opacity .2s,transform .2s;z-index:40;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .float{position:absolute;font-family:'Baloo 2';font-weight:800;font-size:22px;color:var(--gold);
+    z-index:41;pointer-events:none;animation:floatup 1s ease forwards}
+  @keyframes floatup{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+  .panel-mask{position:absolute;inset:0;background:rgba(43,37,64,.28);display:flex;align-items:center;justify-content:center;
+    padding:18px;z-index:50}
+  .panel{
+    background:#fff;border-radius:18px;max-width:400px;width:100%;padding:16px 16px 15px;position:relative;
+    border:3px solid var(--red);box-shadow:0 14px 34px rgba(60,50,110,.3);
+  }
+  .panel.good{border-color:var(--green)}
+  .panel h3{font-size:19px;margin-bottom:6px;color:var(--red)}
+  .panel.good h3{color:var(--green)}
+  .panel p{font-size:15px;font-weight:700;line-height:1.4}
+  .panel .ans{margin-top:9px;padding:9px 11px;background:var(--green-soft);border-radius:11px;color:#1f8f57;
+    font-family:'Baloo 2';font-weight:700;font-size:16px}
+  .xbtn{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:9px;border:2px solid var(--line);
+    background:#fff;color:var(--ink);font-family:'Baloo 2';font-weight:800;font-size:17px;cursor:pointer;line-height:1}
+  .panel .row{margin-top:12px;justify-content:flex-end}
+  /* intro / end */
+  .center-box{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:8px}
+  .mascot{width:130px;height:130px}
+  .big-title{font-family:'Baloo 2';font-weight:800;font-size:30px;line-height:1;color:var(--purple)}
+  .lead{font-size:15px;font-weight:700;color:#6b647f;max-width:340px;line-height:1.4}
+  .stars-out{font-size:40px;letter-spacing:6px}
+  .word-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:360px}
+  .word-list span{background:var(--blue-soft);border:1.5px solid #cfe0ff;border-radius:9px;padding:4px 9px;font-family:'Baloo 2';font-weight:600;font-size:12px}
+  .footer-nav{flex:0 0 auto;border-top:2px solid var(--line);padding:9px 14px;display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.7)}
+  .backbtn{font-family:'Baloo 2';font-weight:700;font-size:14px;background:#fff;border:2px solid var(--line);
+    border-radius:11px;padding:8px 12px;cursor:pointer;color:#8a83a3;box-shadow:0 2px 0 #ece7f6}
+  .backbtn:disabled{opacity:.4;pointer-events:none}
+  .step-tag{font-family:'Baloo 2';font-weight:700;font-size:12px;color:#b3aacb;margin-left:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="h-top">
+      <div class="stage-name" id="stageName">Fun Day</div>
+      <div class="score-chip" id="scoreChip">⭐ <span id="scoreVal">0</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <span class="bar-ico">⚡</span>
+        <div class="bar-track"><div class="bar-fill energy" id="energyFill"></div></div>
+        <span class="bar-num" id="energyNum">0%</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-ico">🎯</span>
+        <div class="bar-track"><div class="bar-fill prog" id="progFill"></div></div>
+        <span class="bar-num" id="progNum">0/0</span>
+      </div>
+    </div>
+  </header>
+  <main id="screen"></main>
+  <div class="footer-nav">
+    <button class="backbtn" id="backBtn" onclick="goBack()">← Назад</button>
+    <span class="step-tag" id="stepTag"></span>
+  </div>
+  <div id="fbLayer"></div>
+</div>
+
+<script>
+/* ============================================================
+   FUN DAY — A1 English game
+   Лексика: activities (fly a kite … watch a game)
+   Грамматика: like + infinitive, Let's
+   Финал: подготовка к письму (WRITING)
+   ============================================================ */
+
+/* ---------- ЛЕКСИКА (единый источник правды) ---------- */
+const SVG = {
+  jumprope:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 22 Q32 4 44 22" stroke="#e0447a"/><path d="M20 22 Q32 60 44 22" stroke="#e0447a"/><circle cx="32" cy="16" r="5" fill="#ffd27a" stroke="#2b2540"/><line x1="32" y1="21" x2="32" y2="38"/><line x1="32" y1="26" x2="21" y2="22"/><line x1="32" y1="26" x2="43" y2="22"/><line x1="32" y1="38" x2="26" y2="50"/><line x1="32" y1="38" x2="38" y2="50"/></svg>`,
+  hide:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="30" r="10" fill="#ffd27a" stroke="#2b2540"/><rect x="6" y="34" width="52" height="24" rx="3" fill="#8fc4ff" stroke="#2b2540"/><circle cx="27" cy="28" r="2" fill="#2b2540" stroke="none"/><circle cx="37" cy="28" r="2" fill="#2b2540" stroke="none"/></svg>`,
+  tag:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="16" r="4" fill="#ffd27a" stroke="#2b2540"/><line x1="17" y1="20" x2="15" y2="34"/><line x1="16" y1="26" x2="8" y2="30"/><line x1="16" y1="26" x2="23" y2="22"/><line x1="15" y1="34" x2="9" y2="46"/><line x1="15" y1="34" x2="21" y2="45"/><line x1="30" y1="15" x2="38" y2="15" stroke="#8fc4ff"/><line x1="29" y1="21" x2="39" y2="21" stroke="#8fc4ff"/><circle cx="47" cy="16" r="4" fill="#ff9a76" stroke="#2b2540"/><line x1="47" y1="20" x2="49" y2="34"/><line x1="47" y1="26" x2="34" y2="24"/><line x1="47" y1="26" x2="55" y2="22"/><line x1="49" y1="34" x2="45" y2="46"/><line x1="49" y1="34" x2="55" y2="45"/></svg>`,
+  bounce:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="54" x2="56" y2="54"/><circle cx="30" cy="18" r="8" fill="#ff9a76" stroke="#2b2540"/><path d="M30 27 L30 46" stroke="#4d7cff" stroke-dasharray="4 4"/><path d="M26 42 L30 47 L34 42" stroke="#4d7cff"/><path d="M39 30 Q47 40 41 50" stroke="#4d7cff" stroke-dasharray="4 4"/></svg>`,
+  catch:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="7" fill="#ff9a76" stroke="#2b2540"/><path d="M14 40 Q22 55 32 50" fill="#ffd27a" stroke="#2b2540"/><path d="M50 40 Q42 55 32 50" fill="#ffd27a" stroke="#2b2540"/></svg>`,
+  throw:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="14" y1="48" x2="30" y2="34"/><line x1="30" y1="34" x2="39" y2="27"/><circle cx="44" cy="22" r="7" fill="#ff9a76" stroke="#2b2540"/><path d="M40 13 Q52 6 58 15" stroke="#4d7cff" stroke-dasharray="4 4"/><path d="M55 11 L58 15 L54 18" stroke="#4d7cff"/></svg>`,
+  die:`<svg viewBox="0 0 64 64" fill="none" stroke="#2b2540" stroke-width="3" stroke-linejoin="round"><rect x="12" y="12" width="40" height="40" rx="8" fill="#a78bff" stroke="#2b2540"/><circle cx="24" cy="24" r="3" fill="#2b2540" stroke="none"/><circle cx="40" cy="24" r="3" fill="#2b2540" stroke="none"/><circle cx="32" cy="32" r="3" fill="#2b2540" stroke="none"/><circle cx="24" cy="40" r="3" fill="#2b2540" stroke="none"/><circle cx="40" cy="40" r="3" fill="#2b2540" stroke="none"/></svg>`
+};
+
+// id — короткий ключ; en — эталонная фраза; ru — перевод;
+// icon — эмодзи или {svg:key}; pic — можно ли узнать по картинке без подписи;
+// key — слово для анаграммы; frame — шаблон вокруг пропуска ("_" = место слова)
+const ACT = [
+  {id:'kite', en:'fly a kite',        ru:'запускать воздушного змея', icon:'🪁', pic:true,
+     acc:['fly a kite','fly kite'], key:'kite', frame:'fly a _'},
+  {id:'rope', en:'jump rope',         ru:'прыгать через скакалку', icon:{svg:'jumprope'}, pic:true,
+     acc:['jump rope','jump the rope','skip rope','skipping rope'], key:'rope', frame:'jump _'},
+  {id:'base', en:'play baseball',     ru:'играть в бейсбол', icon:'⚾', pic:true,
+     acc:['play baseball','baseball'], key:'baseball', frame:'play _'},
+  {id:'bask', en:'play basketball',   ru:'играть в баскетбол', icon:'🏀', pic:true,
+     acc:['play basketball','basketball'], key:'basketball', frame:'play _'},
+  {id:'game', en:'play a game',       ru:'играть в игру', icon:{svg:'die'}, pic:false,
+     acc:['play a game','play game'], key:'game', frame:'play a _'},
+  {id:'hide', en:'play hide and seek',ru:'играть в прятки', icon:{svg:'hide'}, pic:true,
+     acc:['play hide and seek','play hide-and-seek','hide and seek','hide-and-seek'], key:'hide', frame:'play _ and seek'},
+  {id:'socc', en:'play soccer',       ru:'играть в футбол', icon:'⚽', pic:true,
+     acc:['play soccer','soccer','play football','football'], key:'soccer', frame:'play _'},
+  {id:'bike', en:'ride a bike',       ru:'кататься на велосипеде', icon:'🚲', pic:true,
+     acc:['ride a bike','ride bike','ride a bicycle','ride bicycle'], key:'bike', frame:'ride a _'},
+  {id:'roll', en:'rollerblade',       ru:'кататься на роликах', icon:'🛼', pic:true,
+     acc:['rollerblade','rollerblades','roller blade'], key:null},
+  {id:'skate',en:'skateboard',        ru:'кататься на скейтборде', icon:'🛹', pic:true,
+     acc:['skateboard','skate board','ride a skateboard'], key:null},
+  {id:'boun', en:'bounce a ball',     ru:'отбивать мяч', icon:{svg:'bounce'}, pic:false,
+     acc:['bounce a ball','bounce the ball','bounce ball'], key:'ball', frame:'bounce a _'},
+  {id:'cat',  en:'catch a ball',      ru:'ловить мяч', icon:{svg:'catch'}, pic:false,
+     acc:['catch a ball','catch the ball','catch ball'], key:'ball', frame:'catch a _'},
+  {id:'ptag', en:'play tag',          ru:'играть в салки', icon:{svg:'tag'}, pic:true,
+     acc:['play tag','tag'], key:'tag', frame:'play _'},
+  {id:'thr',  en:'throw a ball',      ru:'бросать мяч', icon:{svg:'throw'}, pic:false,
+     acc:['throw a ball','throw the ball','throw ball'], key:'ball', frame:'throw a _'},
+  {id:'watch',en:'watch a game',      ru:'смотреть игру', icon:'📺', pic:true,
+     acc:['watch a game','watch the game','watch game'], key:null}
+];
+const byId = id => ACT.find(a=>a.id===id);
+
+/* ---------- ХЕЛПЕРЫ ---------- */
+function norm(s){
+  return (s||'').toString().toLowerCase()
+    .replace(/[’‘`´]/g,"'")
+    .replace(/[.!,?;:"]/g,' ')
+    .replace(/-/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+const normArr = a => a.map(norm);
+function uniq(a){return [...new Set(a)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function iconHTML(a){ return (typeof a.icon==='string') ? `<span>${a.icon}</span>` : SVG[a.icon.svg]; }
+
+/* принимаемые ответы для конструкций */
+function likeAcc(a){ // "I like to ..."
+  const out=[];
+  a.acc.forEach(x=>{ out.push('i like to '+x); out.push('i like '+x); });
+  return uniq(normArr(out));
+}
+function letsAcc(a){ // "Let's ..."
+  const out=[];
+  ['let\'s','lets','let us'].forEach(p=> a.acc.forEach(x=> out.push(p+' '+x)));
+  return uniq(normArr(out));
+}
+// любая корректная активность (для свободного письма / "что ты любишь?")
+const ALL_ACC = uniq(normArr([].concat(...ACT.map(a=>a.acc))));
+
+/* ---------- ТЕКСТ для чтения (только целевые слова + служебные) ---------- */
+const TOM = ["Hi! I am Tom.","At home I like to skateboard.","At school I like to play hide and seek.","On Saturday I like to play basketball."];
+const MIA = ["Hi! I am Mia.","At home I like to ride a bike.","At school I like to play soccer.","On Saturday I like to jump rope."];
+
+/* ============================================================
+   ПОСТРОЕНИЕ ПОТОКА (flow) — список экранов
+   ============================================================ */
+const flow=[];
+let TOTAL_TASKS=0;
+function addScreen(o){ o.state=null; o.done=false; flow.push(o); }
+
+// intro
+addScreen({kind:'intro', stage:'Fun Day'});
+
+// STAGE 1 — MEMORY (15 пар, 3 раунда по 5)
+(function(){
+  const pairs = ACT.map(a=>({ru:a.ru, en:a.en}));
+  const rounds=[]; for(let i=0;i<pairs.length;i+=5) rounds.push(pairs.slice(i,i+5));
+  addScreen({kind:'memory', stage:'1. Найди пару', rounds});
+  TOTAL_TASKS += pairs.length;
+})();
+
+// STAGE 2 — PICTURE ID (узнай по картинке, 6 вариантов) — только чёткие иконки
+(function(){
+  const pool = ACT.filter(a=>a.pic);
+  const tasks=[];
+  const seq = shuffle(pool).concat(shuffle(pool)).slice(0,12);
+  seq.forEach(a=>{
+    const distr = shuffle(ACT.filter(x=>x.id!==a.id)).slice(0,5).map(x=>x.en);
+    const opts = shuffle([a.en, ...distr]);
+    tasks.push({type:'mc', icon:a, q:'Что это?', hint:'выбери правильную фразу',
+      opts, correct:opts.indexOf(a.en)});
+  });
+  addScreen({kind:'runner', stage:'2. Что это?', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 3 — TRANSLATE (по-русски → напиши по-английски) — все 15
+(function(){
+  const tasks = shuffle(ACT).map(a=>({type:'type', ruClue:a.ru, q:'Напиши по-английски:',
+     hint:'печатай в поле и жми «Проверить»', acc:normArr(a.acc), reveal:a.en}));
+  addScreen({kind:'runner', stage:'3. Переведи и напиши', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 4 — ANAGRAM (собери слово из букв) — активности с key
+(function(){
+  const pool = ACT.filter(a=>a.key);
+  const tasks = shuffle(pool).map(a=>{
+    let letters = shuffle(a.key.split(''));
+    if(letters.join('')===a.key){ letters=[a.key[a.key.length-1],...a.key.slice(0,-1).split('')]; }
+    return {type:'chips', join:'', tiles:true, words:letters,
+      frameHTML: a.frame.replace('_','<b style="color:#4d7cff">_____</b>'),
+      q:'Собери слово из букв', hint:'нажимай на буквы по порядку',
+      acc: uniq(normArr([a.key, ...a.acc])), reveal:a.en};
+  });
+  addScreen({kind:'runner', stage:'4. Собери слово', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 5 — LISTEN & TYPE (слушай и пиши) — 12
+(function(){
+  const seq = shuffle(ACT).slice(0,12);
+  const tasks = seq.map(a=>({type:'type', audio:a.en, ruClue:a.ru, q:'Слушай 🔊 и напиши:',
+     hint:'нажми 🔊, чтобы услышать снова', acc:normArr(a.acc), reveal:a.en}));
+  addScreen({kind:'runner', stage:'5. Слушай и пиши', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 6 — LIKE + INFINITIVE (напиши "I like to ...") — все 15
+(function(){
+  const tasks = shuffle(ACT).map(a=>({type:'type', ruClue:'Я люблю '+a.ru.replace(/^./,c=>c),
+     q:'Напиши по-английски. Начни с «I like to…»', hint:'например: I like to skateboard',
+     acc:likeAcc(a), reveal:'I like to '+a.en+'.', big:true}));
+  addScreen({kind:'runner', stage:'6. I like to…', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 7 — LET'S (напиши "Let's ...") — 12
+(function(){
+  const seq = shuffle(ACT).slice(0,12);
+  const tasks = seq.map(a=>({type:'type', ruClue:'Давай '+a.ru+'!',
+     q:'Предложи вместе. Начни с «Let\'s…»', hint:'например: Let\'s play soccer!',
+     acc:letsAcc(a), reveal:"Let's "+a.en+'!', big:true}));
+  addScreen({kind:'runner', stage:"7. Let's…", tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 8 — CHIPS (собери предложение) — 10
+(function(){
+  const S = [
+    {w:['I','like','to','skateboard'], ok:['i like to skateboard']},
+    {w:['I','like','to','play','soccer'], ok:['i like to play soccer']},
+    {w:["Let's",'play','basketball'], ok:["let's play basketball"]},
+    {w:['I','like','to','ride','a','bike'], ok:['i like to ride a bike']},
+    {w:["Let's",'fly','a','kite'], ok:["let's fly a kite"]},
+    {w:['I','like','to','play','hide','and','seek'], ok:['i like to play hide and seek']},
+    {w:['I','like','to','jump','rope'], ok:['i like to jump rope']},
+    {w:["Let's",'play','tag'], ok:["let's play tag"]},
+    {w:['I','like','to','play','soccer','and','basketball'],
+       ok:['i like to play soccer and basketball','i like to play basketball and soccer']},
+    {w:['On','Saturday','I','like','to','watch','a','game'], ok:['on saturday i like to watch a game']},
+  ];
+  const tasks = S.map(s=>({type:'chips', join:' ', words:shuffle(s.w),
+     q:'Собери предложение', hint:'нажимай на слова по порядку', acc:normArr(s.ok),
+     reveal:s.w.join(' ')+ (s.w[0]==="Let's"?'!':'.')}));
+  addScreen({kind:'runner', stage:'8. Собери предложение', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 9 — TRUE / FALSE (по тексту) — 10
+(function(){
+  const text = TOM.concat([''] , MIA);
+  const TF = [
+    {s:'Том любит кататься на скейтборде дома.', t:true},
+    {s:'Том любит играть в футбол в школе.', t:false},   // прятки
+    {s:'В субботу Том любит играть в баскетбол.', t:true},
+    {s:'Том любит кататься на велосипеде.', t:false},     // это Мия
+    {s:'Мия любит кататься на велосипеде дома.', t:true},
+    {s:'Мия любит играть в футбол в школе.', t:true},
+    {s:'В субботу Мия любит играть в баскетбол.', t:false},// скакалка
+    {s:'Мия любит прыгать через скакалку в субботу.', t:true},
+    {s:'Том любит играть в прятки в школе.', t:true},
+    {s:'Мия любит запускать воздушного змея.', t:false},
+  ];
+  const tasks = TF.map(x=>({type:'tf', text, statement:x.s, answer:x.t}));
+  addScreen({kind:'runner', stage:'9. Правда или ложь', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 10 — GAP-FILL MC (вставь фразу) — 10
+(function(){
+  function gap(sentence, correct, distr){
+    const opts = shuffle([correct, ...distr]);
+    return {type:'mc', q:'Вставь фразу в предложение', hint:'по рассказу Тома и Мии',
+      sentence, opts, correct:opts.indexOf(correct)};
+  }
+  const tasks = [
+    gap('At home I like to ______. (Tom)','skateboard',['play soccer','ride a bike']),
+    gap('At school I like to ______. (Tom)','play hide and seek',['play baseball','rollerblade']),
+    gap('On Saturday I like to ______. (Tom)','play basketball',['play tag','fly a kite']),
+    gap('At home I like to ______. (Mia)','ride a bike',['skateboard','watch a game']),
+    gap('At school I like to ______. (Mia)','play soccer',['play hide and seek','bounce a ball']),
+    gap('On Saturday I like to ______. (Mia)','jump rope',['play basketball','catch a ball']),
+    gap('I like to ______ at home. (Tom)','skateboard',['jump rope','play soccer']),
+    gap('______ play basketball!','Let\'s',['I like','On Saturday']),
+    gap('I ______ to play soccer.','like',['am','and']),
+    gap('At ______ I like to play hide and seek. (Tom)','school',['home','Saturday']),
+  ];
+  addScreen({kind:'runner', stage:'10. Вставь фразу', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 11 — WRITING (готовим к письму → пишем сами)
+(function(){
+  const places = [
+    {ru:'дома', frame:'At home I like to', phrase:'at home'},
+    {ru:'в школе', frame:'At school I like to', phrase:'at school'},
+    {ru:'в субботу', frame:'On Saturday I like to', phrase:'on saturday'},
+  ];
+  const tasks=[];
+  // 11a — допиши конец (любая активность)
+  places.forEach(p=>tasks.push({type:'type', writeEnd:true, frameHTML:p.frame+' <b style="color:#4d7cff">______</b>',
+    q:'Что ТЫ любишь? Допиши концовку', hint:'напиши любую активность, например: skateboard',
+    acc:ALL_ACC, reveal:'например: '+p.frame+' skateboard.'}));
+  // 11b — напиши всё предложение
+  places.forEach(p=>{
+    const acc=[]; ACT.forEach(a=>a.acc.forEach(x=>{ acc.push(p.phrase+' i like to '+x); acc.push('i like to '+x+' '+p.phrase); }));
+    tasks.push({type:'type', q:'Напиши целое предложение про «'+p.ru+'»',
+      hint:'например: '+p.frame+' skateboard.', acc:uniq(normArr(acc)),
+      reveal:p.frame+' skateboard.', big:true});
+  });
+  // 11c — свободный рассказ
+  tasks.push({type:'free',
+    q:'Напиши свой рассказ! 3 предложения: дома, в школе, в субботу.',
+    hint:'Пиши сам(а). Используй «I like to…». Пример покажу, если нужно.'});
+  addScreen({kind:'runner', stage:'11. Напиши сам(а)', tasks});
+  TOTAL_TASKS += tasks.length;
+})();
+
+// STAGE 12 — BOSS
+(function(){
+  const HP=15;
+  const qs=[];
+  const seq = shuffle(ACT).concat(shuffle(ACT)).slice(0,HP);
+  seq.forEach(a=>{
+    const distr=shuffle(ACT.filter(x=>x.id!==a.id)).slice(0,3).map(x=>x.en);
+    const opts=shuffle([a.en,...distr]);
+    qs.push({ru:a.ru, opts, correct:opts.indexOf(a.en)});
+  });
+  addScreen({kind:'boss', stage:'12. Босс: Скука', hp:HP, qs});
+  TOTAL_TASKS += HP;
+})();
+
+// end
+addScreen({kind:'end', stage:'Победа!'});
+
+const MAX_SCORE = TOTAL_TASKS*10;
+
+/* ============================================================
+   СОСТОЯНИЕ + UI
+   ============================================================ */
+let idx=0, score=0, solvedTasks=0;
+const $ = s=>document.querySelector(s);
+const screen=$('#screen'), app=$('#app'), fbLayer=$('#fbLayer');
+
+function updateHUD(pump){
+  $('#scoreVal').textContent=score;
+  if(pump){const c=$('#scoreChip');c.classList.remove('pump');void c.offsetWidth;c.classList.add('pump');}
+  const en=Math.min(100,Math.round(score/MAX_SCORE*100));
+  $('#energyFill').style.width=en+'%'; $('#energyNum').textContent=en+'%';
+  $('#progFill').style.width=(solvedTasks/TOTAL_TASKS*100)+'%';
+  $('#progNum').textContent=solvedTasks+'/'+TOTAL_TASKS;
+  // фон плавно теплеет с энергией
+  const m=en/100;
+  const mix=(a,b)=>Math.round(a+(b-a)*m);
+  const c1=[238,243,255], c2=[255,247,225];
+  const top=`rgb(${mix(255,255)},${mix(255,250)},${mix(255,232)})`;
+  app.style.background=`linear-gradient(180deg, rgb(${mix(c1[0],c2[0])},${mix(c1[1],c2[1])},${mix(c1[2],c2[2])}) 0%, #ffffff 120%)`;
+}
+function award(points){
+  score+=points; updateHUD(true);
+  const f=document.createElement('div'); f.className='float'; f.textContent='+'+points+' ⭐';
+  f.style.left=(45+Math.random()*10)+'%'; f.style.top='120px';
+  fbLayer.appendChild(f); setTimeout(()=>f.remove(),1000);
+}
+function markSolved(){ solvedTasks++; updateHUD(false); }
+
+/* ---------- обратная связь ---------- */
+function toastGood(then){
+  const t=document.createElement('div'); t.className='toast'; t.textContent='ВЕРНО! +10 ⭐';
+  fbLayer.appendChild(t); requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),200); then&&then(); }, 1300);
+}
+function panel({good=false, title, msg, ans, onClose, next}){
+  const mask=document.createElement('div'); mask.className='panel-mask';
+  mask.innerHTML=`<div class="panel ${good?'good':''}">
+    <button class="xbtn" aria-label="закрыть">✕</button>
+    <h3>${title}</h3><p>${msg}</p>
+    ${ans?`<div class="ans">${ans}</div>`:''}
+    ${next?`<div class="row"><button class="btn green small">Дальше →</button></div>`:''}
+  </div>`;
+  fbLayer.appendChild(mask);
+  const close=()=>{ mask.remove(); onClose&&onClose(); };
+  mask.querySelector('.xbtn').onclick=close;
+  const nb=mask.querySelector('.btn'); if(nb) nb.onclick=()=>{ mask.remove(); next(); };
+  else mask.addEventListener('click',e=>{ if(e.target===mask) close(); });
+}
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+function goNext(){ if(idx<flow.length-1){ idx++; render(); } }
+function goBack(){ if(idx>0){ idx--; render(); } }
+function render(){
+  fbLayer.innerHTML='';
+  const s=flow[idx];
+  $('#stageName').textContent=s.stage;
+  $('#backBtn').disabled = (idx===0);
+  $('#stepTag').textContent = (s.kind==='intro'||s.kind==='end')?'' : ('этап '+Math.max(1,idx)+' / '+(flow.length-2));
+  screen.scrollTop=0; screen.innerHTML='';
+  ({intro:renderIntro, memory:renderMemory, runner:renderRunner, boss:renderBoss, end:renderEnd})[s.kind](s);
+  updateHUD(false);
+}
+
+/* ---------- INTRO ---------- */
+function renderIntro(){
+  const mascot=`<svg class="mascot" viewBox="0 0 120 120"><circle cx="60" cy="62" r="42" fill="#ffd23f" stroke="#2b2540" stroke-width="4"/><circle cx="46" cy="55" r="6" fill="#2b2540"/><circle cx="74" cy="55" r="6" fill="#2b2540"/><circle cx="48" cy="53" r="2" fill="#fff"/><circle cx="76" cy="53" r="2" fill="#fff"/><path d="M44 74 Q60 90 76 74" fill="none" stroke="#2b2540" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="72" r="5" fill="#ff9a76"/><circle cx="86" cy="72" r="5" fill="#ff9a76"/><path d="M60 20 L60 8 M60 8 L52 12 M60 8 L68 12" stroke="#2b2540" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+  screen.innerHTML=`<div class="center-box">
+    ${mascot}
+    <div class="big-title">Fun Day!</div>
+    <div class="lead">Помоги Санни собрать полную ⚡ энергию весёлого дня! Отвечай правильно — учи слова про игры и спорт, а в конце напиши свой рассказ.</div>
+    <div class="word-list">${ACT.map(a=>`<span>${a.en}</span>`).join('')}</div>
+    <button class="btn" style="font-size:19px;padding:14px 30px" onclick="goNext()">Начать ▶</button>
+  </div>`;
+}
+
+/* ---------- MEMORY ---------- */
+function renderMemory(s){
+  if(!s.state) s.state={r:0, done:Array(s.rounds.length).fill(0), matched:{}, flips:[], busy:false};
+  const st=s.state;
+  const drawRound=()=>{
+    const round=s.rounds[st.r];
+    const cards=[];
+    round.forEach((p,i)=>{ cards.push({k:st.r+'-ru-'+i,face:p.ru,pair:i}); cards.push({k:st.r+'-en-'+i,face:p.en,pair:i}); });
+    const order = st['order'+st.r] || (st['order'+st.r]=shuffle(cards.map((_,i)=>i)));
+    screen.innerHTML=`<div class="round-tag">Раунд ${st.r+1} из ${s.rounds.length} · соедини русское и английское</div>
+      <div class="mem-grid" id="memGrid"></div>`;
+    const grid=$('#memGrid');
+    order.forEach(oi=>{
+      const c=cards[oi];
+      const el=document.createElement('div'); el.className='mem-card';
+      el.innerHTML=`<span class="back">?</span><span class="face">${c.face}</span>`;
+      const done = st.matched[st.r] && st.matched[st.r][c.pair];
+      if(done) el.classList.add('done','open');
+      el.onclick=()=>flip(el,c);
+      grid.appendChild(el);
+    });
+  };
+  const flip=(el,c)=>{
+    if(st.busy||el.classList.contains('done')||el.classList.contains('open'))return;
+    el.classList.add('open'); st.flips.push({el,c});
+    if(st.flips.length===2){
+      st.busy=true;
+      const [a,b]=st.flips;
+      if(a.c.pair===b.c.pair){
+        setTimeout(()=>{
+          a.el.classList.add('done'); b.el.classList.add('done');
+          st.matched[st.r]=st.matched[st.r]||{}; st.matched[st.r][a.c.pair]=1;
+          award(10); markSolved(); st.flips=[]; st.busy=false;
+          const round=s.rounds[st.r];
+          if(Object.keys(st.matched[st.r]).length===round.length){ // раунд пройден
+            setTimeout(()=>{
+              if(st.r<s.rounds.length-1){ st.r++; drawRound(); }
+              else { s.done=true; screen.innerHTML=`<div class="center-box">
+                <div style="font-size:56px">🧠✨</div>
+                <div class="big-title" style="font-size:24px;color:var(--green)">Все пары найдены!</div>
+                <button class="btn green" onclick="goNext()">Дальше →</button></div>`; }
+            },450);
+          }
+        },320);
+      } else {
+        setTimeout(()=>{ a.el.classList.remove('open'); b.el.classList.remove('open'); st.flips=[]; st.busy=false; },750);
+      }
+    }
+  };
+  if(s.done){ screen.innerHTML=`<div class="center-box"><div style="font-size:56px">🧠✨</div>
+     <div class="big-title" style="font-size:24px;color:var(--green)">Раунды пройдены!</div>
+     <button class="btn green" onclick="goNext()">Дальше →</button></div>`; return; }
+  drawRound();
+}
+
+/* ---------- RUNNER (по одному заданию) ---------- */
+function renderRunner(s){
+  if(!s.state) s.state={i:0, solved:Array(s.tasks.length).fill(false)};
+  const st=s.state;
+  const t=s.tasks[st.i];
+  const already=st.solved[st.i];
+  const sub={mc:renderMC, type:renderType, chips:renderChips, tf:renderTF, free:renderFree}[t.type];
+  // мини-навигация внутри стадии
+  const nav=`<div class="row" style="margin-top:14px">
+      <button class="backbtn" ${st.i===0?'disabled':''} id="taskPrev">← шаг назад</button>
+      <span class="grow"></span>
+      <span class="step-tag">${st.i+1} / ${s.tasks.length}</span>
+    </div>`;
+  screen.innerHTML=`<div class="card" id="taskCard"></div>${nav}`;
+  sub(t, $('#taskCard'), already, ()=>advanceTask(s));
+  const pv=$('#taskPrev'); if(pv) pv.onclick=()=>{ if(st.i>0){st.i--; render();} };
+}
+function advanceTask(s){
+  const st=s.state;
+  if(st.i<s.tasks.length-1){ st.i++; render(); }
+  else { s.done=true; goNext(); }
+}
+function solveHere(s){ // пометить текущее решённым (один раз)
+  const st=flow[idx].state;
+  if(!st.solved[st.i]){ st.solved[st.i]=true; award(10); markSolved(); }
+}
+
+/* --- MC (выбор варианта) --- */
+function renderMC(t, box, already, done){
+  const icon = t.icon? `<div class="icon-big">${iconHTML(t.icon)}</div>` : '';
+  const sent = t.sentence? `<div class="frame-line">${t.sentence}</div>` : '';
+  box.innerHTML=`<div class="task-q">${t.q}</div><div class="task-hint">${t.hint||''}</div>
+    ${icon}${sent}<div class="opts" id="opts"></div>`;
+  const wrap=$('#opts'); let attempts=2, locked=already;
+  t.opts.forEach((o,i)=>{
+    const b=document.createElement('div'); b.className='opt'; b.textContent=o;
+    if(already && i===t.correct) b.classList.add('ok');
+    if(already) b.classList.add('lock');
+    b.onclick=()=>{
+      if(locked)return;
+      if(i===t.correct){
+        b.classList.add('ok'); [...wrap.children].forEach(c=>c.classList.add('lock')); locked=true;
+        solveHere(flow[idx]); toastGood(done);
+      } else {
+        b.classList.add('no','lock'); attempts--;
+        if(attempts<=0){
+          const cb=wrap.children[t.correct]; cb.classList.add('ok');
+          [...wrap.children].forEach(c=>c.classList.add('lock')); locked=true;
+          markSolved(); flow[idx].state.solved[flow[idx].state.i]=true;
+          addNextRow(box, done);
+          panel({title:'Почти!', msg:'Правильный ответ подсвечен зелёным. Посмотри и нажми «Дальше →».'});
+        } else {
+          panel({title:'Попробуй ещё раз', msg:'Осталась ещё 1 попытка. Закрой ✕ и выбери другой вариант.'});
+        }
+      }
+    };
+    wrap.appendChild(b);
+  });
+  if(already) addNextRow(box, done);
+}
+
+/* --- TYPE (печатный ввод) --- */
+function renderType(t, box, already, done){
+  const clue = t.frameHTML? `<div class="frame-line">${t.frameHTML}</div>`
+              : t.ruClue? `<div class="ru-clue">${t.ruClue}</div>` : '';
+  const audio = t.audio? `<div style="text-align:center;margin:2px 0 12px"><button class="btn ghost small" id="playBtn">🔊 Слушай ещё раз</button></div>` : '';
+  box.innerHTML=`<div class="task-q">${t.q}</div><div class="task-hint">${t.hint||''}</div>
+    ${clue}${audio}
+    <div class="in-wrap"><input class="txt" id="inp" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="type here…"></div>
+    <div class="row" style="margin-top:11px"><button class="btn grow" id="checkBtn">Проверить</button></div>`;
+  const inp=$('#inp'), btn=$('#checkBtn'); let attempts=2, locked=already;
+  if(t.audio){ $('#playBtn').onclick=()=>speak(t.audio); setTimeout(()=>speak(t.audio),350); }
+  if(already){ inp.value=t.reveal.replace(/^например:\s*/,''); inp.classList.add('ok'); inp.disabled=true; btn.disabled=true; addNextRow(box,done); return; }
+  const check=()=>{
+    if(locked)return;
+    const val=norm(inp.value);
+    if(!val){ panel({title:'Пусто',msg:'Напиши ответ в поле и нажми «Проверить».'}); return; }
+    if(t.acc.includes(val)){
+      inp.classList.add('ok'); inp.disabled=true; btn.disabled=true; locked=true;
+      solveHere(flow[idx]); toastGood(done);
+    } else {
+      attempts--; inp.classList.add('no');
+      if(attempts<=0){
+        inp.disabled=true; btn.disabled=true; locked=true;
+        markSolved(); flow[idx].state.solved[flow[idx].state.i]=true;
+        addNextRow(box, done);
+        panel({title:'Правильный ответ:', msg:'Посмотри и запомни 👇, потом нажми «Дальше →».', ans:t.reveal});
+      } else {
+        panel({title:'Попробуй ещё раз', msg:'Осталась 1 попытка. Проверь буквы. Закрой ✕ и исправь.',
+          onClose:()=>{ inp.classList.remove('no'); inp.focus(); }});
+      }
+    }
+  };
+  btn.onclick=check;
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+  setTimeout(()=>inp.focus(),100);
+}
+
+/* --- CHIPS / ANAGRAM (сборка) --- */
+function renderChips(t, box, already, done){
+  const frame = t.frameHTML? `<div class="frame-line">${t.frameHTML}</div>`:'';
+  box.innerHTML=`<div class="task-q">${t.q}</div><div class="task-hint">${t.hint||''}</div>
+    ${frame}<div class="build-area" id="build"></div>
+    <div class="bank" id="bank"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost small" id="resetBtn">↺ Сбросить</button>
+      <button class="btn grow" id="checkBtn">Проверить</button>
+    </div>`;
+  const build=$('#build'), bank=$('#bank'), btn=$('#checkBtn');
+  let attempts=2, locked=already, picked=[];
+  t.words.forEach((w,i)=>{
+    const c=document.createElement('button');
+    c.className='chip'+(t.tiles?' tile':''); c.textContent=w; c.dataset.i=i;
+    c.onclick=()=>{ if(locked)return; c.classList.add('used'); picked.push({w,el:c}); redraw(); };
+    bank.appendChild(c);
+  });
+  function redraw(){
+    build.innerHTML='';
+    picked.forEach((p,pi)=>{
+      const el=document.createElement('button'); el.className='chip placed'+(t.tiles?' tile':'');
+      el.textContent=p.w; el.title='убрать';
+      el.onclick=()=>{ if(locked)return; p.el.classList.remove('used'); picked.splice(pi,1); redraw(); };
+      build.appendChild(el);
+    });
+  }
+  $('#resetBtn').onclick=()=>{ if(locked)return; picked.forEach(p=>p.el.classList.remove('used')); picked=[]; redraw(); };
+  const check=()=>{
+    if(locked)return;
+    const val=norm(picked.map(p=>p.w).join(t.join));
+    if(!val){ panel({title:'Пусто',msg:'Нажимай на слова/буквы, чтобы собрать ответ.'}); return; }
+    if(t.acc.includes(val)){
+      locked=true; build.querySelectorAll('.chip').forEach(c=>{c.style.borderColor='var(--green)';c.style.background='var(--green-soft)';});
+      solveHere(flow[idx]); toastGood(done);
+    } else {
+      attempts--;
+      if(attempts<=0){
+        locked=true; markSolved(); flow[idx].state.solved[flow[idx].state.i]=true;
+        addNextRow(box, done);
+        panel({title:'Правильный ответ:', msg:'Вот как правильно 👇, потом нажми «Дальше →».', ans:t.reveal});
+      } else {
+        panel({title:'Пока не так', msg:'Осталась 1 попытка. Нажми «Сбросить» и попробуй другой порядок.'});
+      }
+    }
+  };
+  btn.onclick=check;
+  if(already){ picked=t.words.map((w,i)=>({w,el:bank.children[i]})); /* показать решённым */ 
+    box.querySelectorAll('.chip').forEach(c=>c.classList.add('used'));
+    build.innerHTML=`<span style="color:#1f8f57;font-weight:800;font-family:Baloo 2">${t.reveal}</span>`;
+    btn.disabled=true; $('#resetBtn').disabled=true; addNextRow(box,done); }
+}
+
+/* --- TRUE / FALSE --- */
+function renderTF(t, box, already, done){
+  const textHTML = t.text.map(l=> l? `<div>${l}</div>`:'<div style="height:6px"></div>').join('');
+  box.innerHTML=`<div class="task-q">Прочитай и реши: правда или ложь?</div>
+    <div class="task-hint">по рассказу Тома и Мии</div>
+    <div style="background:#fbfaff;border:2px solid var(--line);border-radius:13px;padding:10px 12px;font-family:Baloo 2;font-weight:600;font-size:14px;line-height:1.5;margin-bottom:12px">${textHTML}</div>
+    <div class="frame-line" style="font-size:17px">«${t.statement}»</div>
+    <div class="opts" id="opts">
+      <div class="opt" data-v="true">✅ Правда (True)</div>
+      <div class="opt" data-v="false">❌ Ложь (False)</div>
+    </div>`;
+  const opts=[...$('#opts').children]; let attempts=2, locked=already;
+  const correctEl = opts.find(o=>o.dataset.v===String(t.answer));
+  if(already){ correctEl.classList.add('ok'); opts.forEach(o=>o.classList.add('lock')); addNextRow(box,done); return; }
+  opts.forEach(o=>o.onclick=()=>{
+    if(locked)return;
+    const v = o.dataset.v==='true';
+    if(v===t.answer){ o.classList.add('ok'); opts.forEach(x=>x.classList.add('lock')); locked=true; solveHere(flow[idx]); toastGood(done); }
+    else{
+      o.classList.add('no','lock'); attempts--;
+      if(attempts<=0){ correctEl.classList.add('ok'); opts.forEach(x=>x.classList.add('lock')); locked=true;
+        markSolved(); flow[idx].state.solved[flow[idx].state.i]=true;
+        addNextRow(box, done);
+        panel({title:'Верный ответ подсвечен', msg:(t.answer?'Это правда — так написано в тексте.':'Это ложь — в тексте по-другому.')+' Нажми «Дальше →».'});
+      } else panel({title:'Попробуй ещё раз', msg:'Перечитай текст. Осталась 1 попытка.'});
+    }
+  });
+}
+
+/* --- FREE WRITING (свой рассказ) --- */
+function renderFree(t, box, already, done){
+  const model="At home I like to skateboard. At school I like to play hide and seek. On Saturday I like to play basketball.";
+  box.innerHTML=`<div class="task-q">${t.q}</div><div class="task-hint">${t.hint||''}</div>
+    <div class="in-wrap"><textarea class="txt" id="ta" placeholder="At home I like to ...&#10;At school I like to ...&#10;On Saturday I like to ..."></textarea></div>
+    <div class="row" style="margin-top:11px">
+      <button class="btn ghost small" id="exBtn">💡 Пример</button>
+      <button class="btn green grow" id="checkBtn">Проверить рассказ</button>
+    </div>`;
+  const ta=$('#ta'), btn=$('#checkBtn');
+  if(already){ ta.value=model; ta.classList.add('ok'); ta.disabled=true; btn.disabled=true; addNextRow(box,done); return; }
+  $('#exBtn').onclick=()=>panel({good:true, title:'Пример рассказа', msg:'Можешь написать похоже, но про СЕБЯ:', ans:model});
+  btn.onclick=()=>{
+    const raw=norm(ta.value);
+    if(!raw){ panel({title:'Пусто',msg:'Напиши хотя бы 3 предложения про себя.'}); return; }
+    const hasLike = raw.includes('like');
+    const places = ['home','school','saturday'].filter(p=>raw.includes(p)).length;
+    const acts = ALL_ACC.filter(a=>raw.includes(a)).length;
+    if(hasLike && places>=2 && acts>=3){
+      ta.classList.add('ok'); ta.disabled=true; btn.disabled=true;
+      solveHere(flow[idx]);
+      addNextRow(box, done);
+      panel({good:true, title:'Отличный рассказ! 🎉', msg:'Ты написал(а) сам(а) — как в учебнике WRITING! Нажми «Дальше →».'});
+    } else {
+      let miss=[];
+      if(!hasLike) miss.push('используй «I like to…»');
+      if(places<2) miss.push('напиши про места: home, school, Saturday');
+      if(acts<3) miss.push('добавь минимум 3 занятия (skateboard, play soccer, ride a bike…)');
+      panel({title:'Ещё чуть-чуть', msg:'Чтобы рассказ засчитался: '+miss.join('; ')+'. Нажми ✕ и допиши — попыток сколько угодно!',
+        onClose:()=>ta.focus()});
+    }
+  };
+  setTimeout(()=>ta.focus(),100);
+}
+
+/* хвостовая кнопка "Дальше" для уже решённых экранов */
+function addNextRow(box, done){
+  const r=document.createElement('div'); r.className='row end'; r.style.marginTop='12px';
+  r.innerHTML=`<button class="btn green small">Дальше →</button>`;
+  r.querySelector('button').onclick=done; box.appendChild(r);
+}
+
+/* ---------- BOSS ---------- */
+function renderBoss(s){
+  if(!s.state) s.state={hp:s.hp, qi:0, defeated:false};
+  const st=s.state;
+  const bossSVG=(hurt)=>`<svg class="boss-svg${hurt?' hit':''}" id="bossSvg" viewBox="0 0 120 120">
+    <rect x="30" y="34" width="60" height="52" rx="12" fill="#8a83a3" stroke="#2b2540" stroke-width="4"/>
+    <rect x="42" y="48" width="14" height="14" rx="3" fill="#fff" stroke="#2b2540" stroke-width="3"/>
+    <rect x="64" y="48" width="14" height="14" rx="3" fill="#fff" stroke="#2b2540" stroke-width="3"/>
+    <circle cx="49" cy="55" r="3" fill="#2b2540"/><circle cx="71" cy="55" r="3" fill="#2b2540"/>
+    <path d="M46 74 H74" stroke="#2b2540" stroke-width="4" stroke-linecap="round"/>
+    <line x1="60" y1="34" x2="60" y2="22" stroke="#2b2540" stroke-width="4"/><circle cx="60" cy="19" r="4" fill="#ff5d7a" stroke="#2b2540" stroke-width="3"/>
+    <rect x="22" y="44" width="8" height="24" rx="3" fill="#8a83a3" stroke="#2b2540" stroke-width="3"/>
+    <rect x="90" y="44" width="8" height="24" rx="3" fill="#8a83a3" stroke="#2b2540" stroke-width="3"/></svg>`;
+  if(st.defeated || s.done){
+    s.done=true;
+    screen.innerHTML=`<div class="center-box"><div style="font-size:60px">🎉⚡</div>
+      <div class="big-title" style="color:var(--green)">Скука побеждена!</div>
+      <div class="lead">Ты собрал(а) полную энергию весёлого дня!</div>
+      <button class="btn green" onclick="goNext()">Финал →</button></div>`;
+    return;
+  }
+  const q=s.qs[st.qi % s.qs.length];
+  screen.innerHTML=`<div class="boss-wrap">
+      ${bossSVG(false)}
+      <div class="hp-track"><div class="hp-fill" style="width:${st.hp/s.hp*100}%"></div></div>
+      <div class="hp-num">Скука HP: ${st.hp} / ${s.hp}</div>
+    </div>
+    <div class="card">
+      <div class="task-q" style="text-align:center">Как сказать по-английски?</div>
+      <div class="ru-clue" style="margin:8px 0 12px">${q.ru}</div>
+      <div class="opts" id="opts"></div>
+    </div>`;
+  const wrap=$('#opts'); let locked=false;
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('div'); b.className='opt'; b.textContent=o;
+    b.onclick=()=>{
+      if(locked)return; locked=true;
+      if(i===q.correct){
+        b.classList.add('ok');
+        $('#bossSvg').classList.add('hit');
+        st.hp=Math.max(0,st.hp-1); award(10); markSolved();
+        setTimeout(()=>{ st.qi++; if(st.hp<=0){st.defeated=true;} renderBoss(s); }, 700);
+      } else {
+        b.classList.add('no'); wrap.children[q.correct].classList.add('ok');
+        st.hp=Math.min(s.hp, st.hp+1); // босс лечится
+        [...wrap.children].forEach(c=>c.classList.add('lock'));
+        panel({title:'Скука лечится! +1 HP', msg:'Верный ответ подсвечен. Закрой ✕ — и в бой снова.',
+          onClose:()=>{ st.qi++; renderBoss(s); }});
+      }
+    };
+    wrap.appendChild(b);
+  });
+}
+
+/* ---------- END ---------- */
+function renderEnd(){
+  const pct=score/MAX_SCORE;
+  const stars = pct>=0.9?3 : pct>=0.7?2 : pct>=0.5?1 : 0;
+  const starStr = '⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  const msg = stars===3?'Идеально! Ты чемпион!' : stars===2?'Здорово получилось!' : stars===1?'Хорошая работа!' : 'Ты справился(ась)!';
+  screen.innerHTML=`<div class="center-box">
+    <div style="font-size:56px">🏆</div>
+    <div class="big-title">Fun Day пройден!</div>
+    <div class="stars-out">${starStr}</div>
+    <div class="lead">${msg}<br>Очки: <b>${score}</b> из ${MAX_SCORE}</div>
+    <button class="btn" style="font-size:18px;padding:13px 26px" onclick="location.reload()">↺ Играть снова</button>
+  </div>`;
+}
+
+/* ---------- АУДИО ---------- */
+let voiceReady=false;
+function loadVoices(){ voiceReady=true; }
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=0.82; u.pitch=1;
+    const vs=speechSynthesis.getVoices()||[];
+    const v=vs.find(x=>/en[-_]?us/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- СТАРТ ---------- */
+updateHUD(false);
+render();
+</script>
+</body>
+</html>
